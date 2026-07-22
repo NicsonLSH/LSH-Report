@@ -1,0 +1,174 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+.report { padding: 1.5rem 0; }
+.kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+.kpi { background: var(--surface-1); border-radius: var(--radius); padding: 1rem; }
+.kpi-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+.kpi-value { font-size: 26px; font-weight: 500; color: var(--text-primary); }
+.kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.section-title { font-size: 13px; font-weight: 500; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px; }
+.chart-wrap { position: relative; width: 100%; height: 1440px; }
+.dist-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 1.5rem; }
+.dist-card { background: var(--surface-1); border-radius: var(--radius); padding: 0.85rem 1rem; }
+.dist-badge { display: inline-block; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 10px; margin-bottom: 6px; }
+.badge-5 { background: #e6f1fb; color: #0c447c; }
+.badge-3 { background: #eaf3de; color: #27500a; }
+.badge-2 { background: #faeeda; color: #633806; }
+.badge-1 { background: #f1efe8; color: #444441; }
+.dist-count { font-size: 22px; font-weight: 500; color: var(--text-primary); }
+.dist-label { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+.insight-box { background: var(--surface-1); border-radius: var(--radius); padding: 1rem 1.25rem; margin-top: 1.5rem; border-left: 3px solid #2a78d6; }
+.insight-box p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-top: 6px; }
+.header-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1.25rem; }
+.report-title { font-size: 18px; font-weight: 500; color: var(--text-primary); }
+.report-sub { font-size: 13px; color: var(--text-muted); }
+</style>
+
+<div class="report">
+  <div class="header-row">
+    <div>
+      <div class="report-title">Manual time entry — midyear report</div>
+      <div class="report-sub">January – June 2026 · LSH Virtual Assistants</div>
+    </div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-label">Total adjustments</div>
+      <div class="kpi-value">106</div>
+      <div class="kpi-sub">Jan – Jun 2026</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Unique VAs</div>
+      <div class="kpi-value">69</div>
+      <div class="kpi-sub">submitted at least 1</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Avg. per VA</div>
+      <div class="kpi-value">1.54</div>
+      <div class="kpi-sub">adjustments</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Recurring VAs</div>
+      <div class="kpi-value">21</div>
+      <div class="kpi-sub">2+ adjustments (30%)</div>
+    </div>
+  </div>
+
+  <div class="section-title">Adjustments per VA</div>
+  <div class="chart-wrap">
+    <canvas id="vaChart" role="img" aria-label="Horizontal bar chart showing manual time adjustments per VA, Jan-Jun 2026. Sherrie Jalandoni and Mark Aprueldo lead with 5 each.">Manual time adjustments per VA: Sherrie Jalandoni 5, Mark Aprueldo 5, Arianny Bolivar 4, and many others with 3, 2, or 1.</canvas>
+  </div>
+
+  <div class="dist-grid">
+    <div class="dist-card">
+      <div class="dist-badge badge-5">5 adjustments</div>
+      <div class="dist-count">2 VAs</div>
+      <div class="dist-label">Sherrie Jalandoni, Mark Aprueldo</div>
+    </div>
+    <div class="dist-card">
+      <div class="dist-badge badge-3">3–4 adjustments</div>
+      <div class="dist-count">9 VAs</div>
+      <div class="dist-label">Arianny Bolivar (4) + 8 VAs with 3</div>
+    </div>
+    <div class="dist-card">
+      <div class="dist-badge badge-2">2 adjustments</div>
+      <div class="dist-count">10 VAs</div>
+      <div class="dist-label">Wilma, Rhoda, Martin, Lesly + 6 more</div>
+    </div>
+    <div class="dist-card" style="grid-column: 1 / -1;">
+      <div class="dist-badge badge-1">1 adjustment</div>
+      <div class="dist-count">48 VAs</div>
+      <div class="dist-label">70% of VAs only needed a single adjustment for the entire period</div>
+    </div>
+  </div>
+
+  <div class="insight-box">
+    <div style="font-size:13px; font-weight:500; color:var(--text-primary);">Key observations</div>
+    <p>
+      The top 2 VAs (Sherrie Jalandoni and Mark Aprueldo) account for 10 of 106 total adjustments — roughly <strong>9.4%</strong> of all requests from just 2 people. 
+      The most common root cause across threads was <strong>forgetting to resume Hubstaff after lunch breaks</strong>, followed by technical issues (internet/PC resets) and tracking under the wrong project/to-do. 
+      21 VAs (30%) are recurring offenders with 2+ adjustments, which may benefit from a reminder protocol or a structured check-in nudge before and after breaks.
+    </p>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const labels = [
+  "Sherrie Jalandoni","Mark Aprueldo","Arianny Bolivar",
+  "Rosemarie Reyes","Paolo Hilario","Oscar Gomez","Maricar Cornejo",
+  "Jolly Ann Cabusao","John Dela Cruz","Jeianne Camañan","Gwen Paiso",
+  "Wilma Rosales","Rhoda Marino","Martin Gan","Lesly Alvarado",
+  "John Ogilvie Sebusa","Johayra Marohomsalic","Jennifer Tababa",
+  "Franco David","Elvira Jubay","Chin Begino",
+  "Ysrael Briones","Warren Lloyd Elinon","Tiare Arias","Teresa Montemayor",
+  "Pring Matondo","Omar Ocampo","Nicson Ocol","Michelle Velarde",
+  "Michael Andrew Manuel","Mary Llegado","Marvely Gutierrez","Maria Chavez",
+  "Marcela Ruiz","Lovely Laforteza","Lorie Solatorio","Lianne Sido",
+  "Kelsey Jackson","Jovi Jem Razon","Jorge Morales",
+  "Jesus Alfonso Becerra Sanchez","Jeline Bianca Severino","Irish Salvador",
+  "Iris Bea Ramos","Hiyasmin Aquino","Guillermina Palau","Florediza Delima",
+  "Ethel Protasio","Enrique Colop","Eliette Lopez","Daniela Vargas",
+  "Daniel Freites","Danessa Alipan","Daleska","Carmelo Francisco Morales",
+  "Carmella Fay Millena","Carlos Marcelo Vargas Torrez","Carlos Eduardo Arenas",
+  "Arlene De Guzman","Arianna Lopez","Angelina Jolin Tabangcora",
+  "Angelica Azarcon","Angel Yana Bartolome","Andee Balindong","Alyssa Cabornay",
+  "Allyanna Nicole Remedio","Allesa Dalumias","Aldrin Ombid","Aldrin Gabi Ombid"
+];
+
+const values = [
+  5,5,4,
+  3,3,3,3,3,3,3,3,
+  2,2,2,2,2,2,2,2,2,2,
+  1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+];
+
+const colors = values.map(v => {
+  if (v >= 5) return '#2a78d6';
+  if (v >= 3) return '#1baf7a';
+  if (v >= 2) return '#eda100';
+  return '#b4b2a9';
+});
+
+new Chart(document.getElementById('vaChart'), {
+  type: 'bar',
+  data: {
+    labels: labels,
+    datasets: [{
+      data: values,
+      backgroundColor: colors,
+      borderRadius: 4,
+      borderSkipped: false,
+      barThickness: 14
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: ctx => ` ${ctx.raw} adjustment${ctx.raw > 1 ? 's' : ''}`
+        }
+      }
+    },
+    scales: {
+      x: {
+        min: 0, max: 6,
+        ticks: { stepSize: 1, color: '#898781', font: { size: 11 } },
+        grid: { color: '#e1e0d9' },
+        title: { display: true, text: 'Number of adjustments', color: '#898781', font: { size: 11 } }
+      },
+      y: {
+        ticks: { color: '#52514e', font: { size: 11 } },
+        grid: { display: false }
+      }
+    }
+  }
+});
+</script>

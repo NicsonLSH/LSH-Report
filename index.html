@@ -54,6 +54,17 @@ table.cmp th { font-weight: 600; color: var(--text-secondary); font-size: 12px; 
 .legend { display:flex; gap:14px; font-size:12px; color:var(--text-secondary); margin-bottom:8px; }
 .legend span::before { content:''; display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; background:var(--c); }
 .tip { position: fixed; display: none; z-index: 50; max-width: 420px; max-height: 70vh; overflow: hidden; background: #1f1e1c; color: #f3f2ee; border-radius: 8px; padding: 10px 12px; font-size: 12px; line-height: 1.45; box-shadow: 0 6px 20px rgba(0,0,0,.18); pointer-events: none; }
+.tip.wide { max-width: 560px; max-height: 92vh; }
+.tip-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; line-height: 1.5; }
+.tip-line .tip-date { display: inline-block; width: 46px; }
+.tip-sum { font-size: 11px; color: #d8d6cf; margin-bottom: 6px; }
+.tip-foot { font-size: 11px; color: #b9b7af; margin-top: 6px; border-top: 1px solid rgba(255,255,255,.12); padding-top: 5px; }
+.month-panel { display: none; margin-top: 12px; background: var(--surface-1); border-radius: var(--radius); padding: 1rem; }
+.mp-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.mp-head button { border: 0; background: transparent; font-size: 14px; cursor: pointer; color: var(--text-secondary); }
+.month-panel .tip-sum { color: var(--text-secondary); font-size: 12px; margin-bottom: 8px; }
+table.mp td, table.mp th { text-align: left !important; vertical-align: top; }
+table.mp td:first-child { white-space: nowrap; }
 .tip-title { font-weight: 600; margin-bottom: 6px; }
 .tip-row { display: grid; grid-template-columns: 52px 1fr; gap: 8px; padding: 4px 0; border-top: 1px solid rgba(255,255,255,.12); }
 .tip-row em { display: block; font-style: normal; color: #b9b7af; font-size: 11px; }
@@ -82,8 +93,9 @@ tr.hoverable { cursor: help; } tr.hoverable:hover td { background: #f1f6fc; }
 
   <div class="section">
     <div class="section-title">Adjustments by month</div>
-    <div class="section-note">Light bars: first half (midyear report). Dark bars: second half.</div>
+    <div class="section-note">Light bars: first half (midyear report). Dark bars: second half. Hover a month to list its adjustments; click it for full details.</div>
     <div class="chart-box" style="height:260px"><canvas id="monthChart" role="img" aria-label="Manual time adjustments per month, January to December 2026"></canvas></div>
+    <div id="monthPanel" class="month-panel"></div>
   </div>
 
   <div class="section two-col">
@@ -234,16 +246,43 @@ function renderMonthChart() {
     type: 'bar',
     data: { labels: MONTHS, datasets: [{ data: counts, backgroundColor: counts.map((_, i) => i < 6 ? '#9bb8d9' : '#2a78d6'), borderRadius: 4 }] },
     options: { responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.raw} adjustments${c.dataIndex === 11 ? ' (through Dec 8)' : ''}` } } },
+      onClick: (e, els) => { if (els.length) showMonthPanel(els[0].index + 1); },
+      onHover: (e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
+      plugins: { legend: { display: false }, tooltip: { enabled: false, external: monthTip } },
       scales: { y: { beginAtZero: true, ticks: { stepSize: 5, color: '#898781' }, grid: { color: '#e1e0d9' } },
                 x: { ticks: { color: '#52514e' }, grid: { display: false } } } }
   });
 }
 
+function monthEntries(m) { return rows.filter(r => r.m === m).sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name)); }
+function causeSummary(list) {
+  const c = {}; list.forEach(r => { if (r.cat) c[r.cat] = (c[r.cat] || 0) + 1; });
+  const top = Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  return top.length ? `<div class="tip-sum">Top causes: ${top.map(([k, v]) => `${esc(k)} (${v})`).join(' · ')}</div>` : '';
+}
+function monthTip(ctx) {
+  const tt = ctx.tooltip;
+  if (!tt || tt.opacity === 0 || !tt.dataPoints || !tt.dataPoints.length) { hideTip(); return; }
+  const m = tt.dataPoints[0].dataIndex + 1, list = monthEntries(m);
+  const html = `<div class="tip-title">${MONTHS[m - 1]} 2026 · ${list.length} adjustments${m === 12 ? ' (through Dec 8)' : ''}</div>` + causeSummary(list) +
+    list.map(r => `<div class="tip-line"><span class="tip-date ${m <= 6 ? 'd1' : 'd2'}">${fmtDate(r.date)}</span><b>${esc(r.name)}</b> – ${esc(r.reason)}</div>`).join('') +
+    `<div class="tip-foot">Click the bar to see full details below the chart</div>`;
+  const r = ctx.chart.canvas.getBoundingClientRect();
+  showTip(html, r.left + tt.caretX, r.top + tt.caretY, true);
+}
+function showMonthPanel(m) {
+  const list = monthEntries(m), el = document.getElementById('monthPanel');
+  el.innerHTML = `<div class="mp-head"><div class="section-title" style="margin:0">${MONTHS[m - 1]} 2026 · ${list.length} adjustments</div><button id="mpClose" aria-label="Close">✕</button></div>` + causeSummary(list) +
+    `<table class="cmp mp"><tr><th>Date</th><th>VA</th><th>Time affected</th><th>Reason</th></tr>` +
+    list.map(r => `<tr><td>${fmtDate(r.date)}</td><td>${esc(r.name)}</td><td>${esc(r.time || '–')}</td><td>${esc(r.reason)}</td></tr>`).join('') + `</table>`;
+  el.style.display = 'block';
+  document.getElementById('mpClose').onclick = () => { el.style.display = 'none'; };
+  hideTip(); el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
 let vaChart;
 const tipEl = () => document.getElementById('tip');
-function showTip(html, x, y) {
-  const el = tipEl(); el.innerHTML = html; el.style.display = 'block';
+function showTip(html, x, y, wide) {
+  const el = tipEl(); el.innerHTML = html; el.classList.toggle('wide', !!wide); el.style.display = 'block';
   const w = el.offsetWidth, h = el.offsetHeight;
   const left = Math.min(x + 14, window.innerWidth - w - 12), top = Math.min(y + 14, window.innerHeight - h - 12);
   el.style.left = Math.max(8, left) + 'px'; el.style.top = Math.max(8, top) + 'px';
@@ -324,6 +363,7 @@ function render(p) {
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => render(b.dataset.p)));
 renderMonthChart(); renderTables(); renderRecurring(); render('all');
 document.getElementById('vaChart').addEventListener('mouseleave', hideTip);
+document.getElementById('monthChart').addEventListener('mouseleave', hideTip);
 window.addEventListener('scroll', hideTip, { passive: true });
 </script>
 </body>

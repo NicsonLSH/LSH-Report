@@ -1,174 +1,290 @@
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LSH Manual Time Entry Report 2026</title>
 <style>
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --surface-0: #ffffff; --surface-1: #f6f5f1; --radius: 10px;
+  --text-primary: #1f1e1c; --text-secondary: #52514e; --text-muted: #898781;
+  --h1: #9bb8d9; --h2: #2a78d6; --border: #e1e0d9;
+}
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: var(--font-sans); }
-.report { padding: 1.5rem 0; }
-.kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+body { font-family: var(--font-sans); background: var(--surface-0); color: var(--text-primary); }
+.report { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+.header-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.report-title { font-size: 20px; font-weight: 600; }
+.report-sub { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+.tabs { display: inline-flex; background: var(--surface-1); border-radius: 999px; padding: 3px; }
+.tabs button { border: 0; background: transparent; font: inherit; font-size: 13px; padding: 6px 14px; border-radius: 999px; cursor: pointer; color: var(--text-secondary); }
+.tabs button.active { background: #fff; color: var(--text-primary); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.75rem; }
 .kpi { background: var(--surface-1); border-radius: var(--radius); padding: 1rem; }
 .kpi-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
-.kpi-value { font-size: 26px; font-weight: 500; color: var(--text-primary); }
+.kpi-value { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
-.section-title { font-size: 13px; font-weight: 500; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px; }
-.chart-wrap { position: relative; width: 100%; height: 1440px; }
-.dist-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 1.5rem; }
+.delta-up { color: #b3261e; } .delta-down { color: #1b7a4f; }
+.section { margin-top: 2rem; }
+.section-title { font-size: 13px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+.section-note { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; }
+.chart-box { position: relative; width: 100%; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+table.cmp { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.cmp th, table.cmp td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: right; font-variant-numeric: tabular-nums; }
+table.cmp th:first-child, table.cmp td:first-child { text-align: left; }
+table.cmp th { font-weight: 600; color: var(--text-secondary); font-size: 12px; background: var(--surface-1); }
+.dist-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 1.25rem; }
 .dist-card { background: var(--surface-1); border-radius: var(--radius); padding: 0.85rem 1rem; }
-.dist-badge { display: inline-block; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 10px; margin-bottom: 6px; }
-.badge-5 { background: #e6f1fb; color: #0c447c; }
-.badge-3 { background: #eaf3de; color: #27500a; }
-.badge-2 { background: #faeeda; color: #633806; }
-.badge-1 { background: #f1efe8; color: #444441; }
-.dist-count { font-size: 22px; font-weight: 500; color: var(--text-primary); }
-.dist-label { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
-.insight-box { background: var(--surface-1); border-radius: var(--radius); padding: 1rem 1.25rem; margin-top: 1.5rem; border-left: 3px solid #2a78d6; }
-.insight-box p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-top: 6px; }
-.header-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1.25rem; }
-.report-title { font-size: 18px; font-weight: 500; color: var(--text-primary); }
-.report-sub { font-size: 13px; color: var(--text-muted); }
+.dist-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; margin-bottom: 6px; }
+.badge-5 { background: #e6f1fb; color: #0c447c; } .badge-3 { background: #eaf3de; color: #27500a; }
+.badge-2 { background: #faeeda; color: #633806; } .badge-1 { background: #f1efe8; color: #444441; }
+.dist-count { font-size: 22px; font-weight: 600; }
+.dist-label { font-size: 12px; color: var(--text-secondary); margin-top: 2px; line-height: 1.45; }
+.insight-box { background: var(--surface-1); border-radius: var(--radius); padding: 1rem 1.25rem; margin-top: 2rem; border-left: 3px solid #2a78d6; }
+.insight-box h3 { font-size: 13px; font-weight: 600; }
+.insight-box ul { margin: 8px 0 0 18px; }
+.insight-box li { font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-top: 4px; }
+.chips { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+.chips button { border:1px solid var(--border); background:#fff; font:inherit; font-size:12px; padding:4px 10px; border-radius:999px; cursor:pointer; color:var(--text-secondary); }
+.chips button.active { background:#1f1e1c; color:#fff; border-color:#1f1e1c; }
+.pill { display:inline-block; font-size:11px; font-weight:600; padding:2px 8px; border-radius:10px; }
+.p-both { background:#e6f1fb; color:#0c447c; } .p-h1 { background:#eef1f5; color:#3d5470; } .p-h2 { background:#faeeda; color:#633806; }
+.legend { display:flex; gap:14px; font-size:12px; color:var(--text-secondary); margin-bottom:8px; }
+.legend span::before { content:''; display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; background:var(--c); }
+.footnote { font-size: 11px; color: var(--text-muted); margin-top: 1.5rem; line-height: 1.6; }
+@media (max-width: 760px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } .two-col, .dist-grid { grid-template-columns: 1fr; } }
 </style>
-
+</head>
+<body>
 <div class="report">
   <div class="header-row">
     <div>
-      <div class="report-title">Manual time entry — midyear report</div>
-      <div class="report-sub">January – June 2026 · LSH Virtual Assistants</div>
+      <div class="report-title">Manual time entry — year-end report</div>
+      <div class="report-sub">January – December 2026 · LSH Virtual Assistants · data through Dec 8, 2026</div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button data-p="all" class="active">Full year</button>
+      <button data-p="h1">Jan – Jun</button>
+      <button data-p="h2">Jul – Dec</button>
     </div>
   </div>
 
-  <div class="kpi-row">
-    <div class="kpi">
-      <div class="kpi-label">Total adjustments</div>
-      <div class="kpi-value">106</div>
-      <div class="kpi-sub">Jan – Jun 2026</div>
+  <div class="kpi-row" id="kpis"></div>
+
+  <div class="section">
+    <div class="section-title">Adjustments by month</div>
+    <div class="section-note">Light bars: first half (midyear report). Dark bars: second half.</div>
+    <div class="chart-box" style="height:260px"><canvas id="monthChart" role="img" aria-label="Manual time adjustments per month, January to December 2026"></canvas></div>
+  </div>
+
+  <div class="section two-col">
+    <div>
+      <div class="section-title">First half vs second half</div>
+      <div class="section-note">Same definitions in both periods.</div>
+      <table class="cmp" id="cmpTable"></table>
     </div>
-    <div class="kpi">
-      <div class="kpi-label">Unique VAs</div>
-      <div class="kpi-value">69</div>
-      <div class="kpi-sub">submitted at least 1</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-label">Avg. per VA</div>
-      <div class="kpi-value">1.54</div>
-      <div class="kpi-sub">adjustments</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-label">Recurring VAs</div>
-      <div class="kpi-value">21</div>
-      <div class="kpi-sub">2+ adjustments (30%)</div>
+    <div>
+      <div class="section-title">Root causes</div>
+      <div class="section-note">Jul – Dec counted per request. Jan – Jun shares come from the midyear root-cause estimates (~116 cases).</div>
+      <table class="cmp" id="causeTable"></table>
     </div>
   </div>
 
-  <div class="section-title">Adjustments per VA</div>
-  <div class="chart-wrap">
-    <canvas id="vaChart" role="img" aria-label="Horizontal bar chart showing manual time adjustments per VA, Jan-Jun 2026. Sherrie Jalandoni and Mark Aprueldo lead with 5 each.">Manual time adjustments per VA: Sherrie Jalandoni 5, Mark Aprueldo 5, Arianny Bolivar 4, and many others with 3, 2, or 1.</canvas>
+  <div class="section">
+    <div class="section-title" id="vaTitle">Adjustments per VA</div>
+    <div class="legend" id="vaLegend"><span style="--c:#9bb8d9">Jan – Jun</span><span style="--c:#2a78d6">Jul – Dec</span></div>
+    <div class="chart-box" id="vaBox"><canvas id="vaChart" role="img" aria-label="Manual time adjustments per VA for the selected period"></canvas></div>
+    <div class="dist-grid" id="dist"></div>
   </div>
 
-  <div class="dist-grid">
-    <div class="dist-card">
-      <div class="dist-badge badge-5">5 adjustments</div>
-      <div class="dist-count">2 VAs</div>
-      <div class="dist-label">Sherrie Jalandoni, Mark Aprueldo</div>
-    </div>
-    <div class="dist-card">
-      <div class="dist-badge badge-3">3–4 adjustments</div>
-      <div class="dist-count">9 VAs</div>
-      <div class="dist-label">Arianny Bolivar (4) + 8 VAs with 3</div>
-    </div>
-    <div class="dist-card">
-      <div class="dist-badge badge-2">2 adjustments</div>
-      <div class="dist-count">10 VAs</div>
-      <div class="dist-label">Wilma, Rhoda, Martin, Lesly + 6 more</div>
-    </div>
-    <div class="dist-card" style="grid-column: 1 / -1;">
-      <div class="dist-badge badge-1">1 adjustment</div>
-      <div class="dist-count">48 VAs</div>
-      <div class="dist-label">70% of VAs only needed a single adjustment for the entire period</div>
-    </div>
+  <div class="section">
+    <div class="section-title">Recurring VAs · who and when</div>
+    <div class="section-note">Every VA with 2+ adjustments in 2026, with their count in each half. "Both halves" means they needed adjustments in Jan – Jun and again in Jul – Dec.</div>
+    <div class="chips" id="recChips"></div>
+    <table class="cmp" id="recTable"></table>
   </div>
 
   <div class="insight-box">
-    <div style="font-size:13px; font-weight:500; color:var(--text-primary);">Key observations</div>
-    <p>
-      The top 2 VAs (Sherrie Jalandoni and Mark Aprueldo) account for 10 of 106 total adjustments — roughly <strong>9.4%</strong> of all requests from just 2 people. 
-      The most common root cause across threads was <strong>forgetting to resume Hubstaff after lunch breaks</strong>, followed by technical issues (internet/PC resets) and tracking under the wrong project/to-do. 
-      21 VAs (30%) are recurring offenders with 2+ adjustments, which may benefit from a reminder protocol or a structured check-in nudge before and after breaks.
-    </p>
+    <h3>Key observations</h3>
+    <ul id="insights"></ul>
+  </div>
+
+  <div class="footnote">
+    Source: the request rows in the "Manual Adjustments" tab (not Pivot Table 1, which also counts the root-cause summary rows and lists name variants separately). Rows come from the Audit &amp; Staffing Report (230 requests received Jan 1 – Dec 8, 2026). Each email request counts once; duplicate emails for the same request were merged.
+    Names are matched across both halves (e.g. "Martin Anthony Gan" = "Martin Gan", Melissa Castillo's Armada Law and LSH addresses = one VA), so Jan – Jun now shows 68 unique VAs instead of the 69 published at midyear.
+    Jul – Dec also includes management-raised items: HS audit idle-time removals, payroll rate/payout corrections and two Hubstaff display-bug reports where no change was needed.
   </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
-const labels = [
-  "Sherrie Jalandoni","Mark Aprueldo","Arianny Bolivar",
-  "Rosemarie Reyes","Paolo Hilario","Oscar Gomez","Maricar Cornejo",
-  "Jolly Ann Cabusao","John Dela Cruz","Jeianne Camañan","Gwen Paiso",
-  "Wilma Rosales","Rhoda Marino","Martin Gan","Lesly Alvarado",
-  "John Ogilvie Sebusa","Johayra Marohomsalic","Jennifer Tababa",
-  "Franco David","Elvira Jubay","Chin Begino",
-  "Ysrael Briones","Warren Lloyd Elinon","Tiare Arias","Teresa Montemayor",
-  "Pring Matondo","Omar Ocampo","Nicson Ocol","Michelle Velarde",
-  "Michael Andrew Manuel","Mary Llegado","Marvely Gutierrez","Maria Chavez",
-  "Marcela Ruiz","Lovely Laforteza","Lorie Solatorio","Lianne Sido",
-  "Kelsey Jackson","Jovi Jem Razon","Jorge Morales",
-  "Jesus Alfonso Becerra Sanchez","Jeline Bianca Severino","Irish Salvador",
-  "Iris Bea Ramos","Hiyasmin Aquino","Guillermina Palau","Florediza Delima",
-  "Ethel Protasio","Enrique Colop","Eliette Lopez","Daniela Vargas",
-  "Daniel Freites","Danessa Alipan","Daleska","Carmelo Francisco Morales",
-  "Carmella Fay Millena","Carlos Marcelo Vargas Torrez","Carlos Eduardo Arenas",
-  "Arlene De Guzman","Arianna Lopez","Angelina Jolin Tabangcora",
-  "Angelica Azarcon","Angel Yana Bartolome","Andee Balindong","Alyssa Cabornay",
-  "Allyanna Nicole Remedio","Allesa Dalumias","Aldrin Ombid","Aldrin Gabi Ombid"
-];
+const ROWS = [["2026-01-01", "Arlene De Guzman", ""], ["2026-01-02", "Jorge Morales", ""], ["2026-01-06", "Arianny Bolivar", ""], ["2026-01-06", "Florediza Delima", ""], ["2026-01-14", "Guillermina Palau", ""], ["2026-01-15", "Oscar Gomez", ""], ["2026-01-15", "Arianny Bolivar", ""], ["2026-01-16", "John Ogilvie Sebusa", ""], ["2026-01-16", "Wilma Rosales", ""], ["2026-01-23", "Kelsey Jackson", ""], ["2026-01-20", "Elvira Jubay", ""], ["2026-01-22", "Rosemarie Reyes", ""], ["2026-01-23", "Lianne Sido", ""], ["2026-01-27", "Daniel Freites", ""], ["2026-01-28", "Mark Aprueldo", ""], ["2026-01-30", "Jennifer Tababa", ""], ["2026-01-30", "Alyssa Cabornay", ""], ["2026-02-06", "Franco David", ""], ["2026-02-06", "Enrique Colop", ""], ["2026-02-09", "Sherrie Jalandoni", ""], ["2026-02-09", "Johayra Marohomsalic", ""], ["2026-02-10", "Franco David", ""], ["2026-02-12", "Hiyasmin Aquino", ""], ["2026-02-12", "Arianny Bolivar", ""], ["2026-02-12", "Rosemarie Reyes", ""], ["2026-02-17", "Michael Andrew Manuel", ""], ["2026-02-17", "Jolly Ann Cabusao", ""], ["2026-02-18", "Lorie Solatorio", ""], ["2026-02-19", "Sherrie Jalandoni", ""], ["2026-02-19", "Andee Balindong", ""], ["2026-02-20", "Maricar Cornejo", ""], ["2026-02-20", "Gwen Paiso", ""], ["2026-02-21", "Carlos Eduardo Arenas", ""], ["2026-02-25", "Michelle Velarde", ""], ["2026-02-27", "Sherrie Jalandoni", ""], ["2026-02-27", "Paolo Hilario", ""], ["2026-02-27", "Nicson Ocol", ""], ["2026-03-03", "Angelina Jolin Tabangcora", ""], ["2026-03-02", "Maricar Cornejo", ""], ["2026-03-04", "Eliette Lopez", ""], ["2026-03-06", "Danessa Alipan", ""], ["2026-03-06", "John Dela Cruz", ""], ["2026-03-06", "Jolly Ann Cabusao", ""], ["2026-03-06", "Irish Salvador", ""], ["2026-03-06", "Daniela Vargas", ""], ["2026-03-09", "Mary Llegado", ""], ["2026-03-13", "Angelica Azarcon", ""], ["2026-03-16", "Jennifer Tababa", ""], ["2026-03-17", "Daleska", ""], ["2026-03-18", "Aldrin Ombid", ""], ["2026-03-18", "Tiare Arias", ""], ["2026-03-23", "Paolo Hilario", ""], ["2026-03-25", "Oscar Gomez", ""], ["2026-04-01", "Ethel Protasio", ""], ["2026-04-01", "Mark Aprueldo", ""], ["2026-04-03", "John Dela Cruz", ""], ["2026-04-07", "Marvely Gutierrez", ""], ["2026-04-08", "Omar Ocampo", ""], ["2026-04-11", "Jeline Bianca Severino", ""], ["2026-04-10", "John Ogilvie Sebusa", ""], ["2026-04-23", "John Dela Cruz", ""], ["2026-04-25", "Rhoda Marino", ""], ["2026-04-25", "Ysrael Briones", ""], ["2026-04-25", "Allesa Dalumias", ""], ["2026-04-27", "Angel Yana Bartolome", ""], ["2026-04-27", "Arianna Lopez", ""], ["2026-04-28", "Rosemarie Reyes", ""], ["2026-04-28", "Paolo Hilario", ""], ["2026-05-04", "Jeianne Camañan", ""], ["2026-05-04", "Arianny Bolivar", ""], ["2026-05-07", "Chin Begino", ""], ["2026-05-08", "Mark Aprueldo", ""], ["2026-05-08", "Marcela Ruiz", ""], ["2026-05-08", "Jeianne Camañan", ""], ["2026-05-11", "Jolly Ann Cabusao", ""], ["2026-05-13", "Chin Begino", ""], ["2026-05-15", "Teresa Montemayor", ""], ["2026-05-19", "Jesus Alfonso Becerra Sanchez", ""], ["2026-05-19", "Carlos Marcelo Vargas Torrez", ""], ["2026-05-20", "Warren Lloyd Elinon", ""], ["2026-05-20", "Aldrin Ombid", ""], ["2026-05-20", "Johayra Marohomsalic", ""], ["2026-05-20", "Jovi Jem Razon", ""], ["2026-05-22", "Allyanna Nicole Remedio", ""], ["2026-05-22", "Wilma Rosales", ""], ["2026-05-23", "Oscar Gomez", ""], ["2026-05-28", "Sherrie Jalandoni", ""], ["2026-05-29", "Jeianne Camañan", ""], ["2026-05-29", "Martin Gan", ""], ["2026-06-02", "Lovely Laforteza", ""], ["2026-06-04", "Gwen Paiso", ""], ["2026-06-05", "Mark Aprueldo", ""], ["2026-06-05", "Maria Chavez", ""], ["2026-06-13", "Carmella Fay Millena", ""], ["2026-06-15", "Lesly Alvarado", ""], ["2026-06-16", "Sherrie Jalandoni", ""], ["2026-06-17", "Iris Bea Ramos", ""], ["2026-06-17", "Maricar Cornejo", ""], ["2026-06-17", "Pring Matondo", ""], ["2026-06-19", "Gwen Paiso", ""], ["2026-06-19", "Lesly Alvarado", ""], ["2026-06-19", "Mark Aprueldo", ""], ["2026-06-22", "Carmelo Francisco Morales", ""], ["2026-06-29", "Elvira Jubay", ""], ["2026-06-29", "Martin Gan", ""], ["2026-06-30", "Rhoda Marino", ""], ["2026-07-01", "Maricar Cornejo", "Tracked during break, lunch or after logout"], ["2026-07-02", "Warren Lloyd Elinon", "Forgot to resume after lunch / break"], ["2026-07-03", "Wilma Rosales", "HS audit – idle time removed"], ["2026-07-07", "Alyssa Cabornay", "Forgot to start tracker / untracked work"], ["2026-07-10", "Allyanna Nicole Remedio", "Forgot to resume after lunch / break"], ["2026-07-10", "Angelica Azarcon", "PC / internet / Hubstaff technical issue"], ["2026-07-13", "Allyanna Nicole Remedio", "Wrong project / to-do (incl. transfers)"], ["2026-07-13", "Bryce Mari Toliao", "Wrong project / to-do (incl. transfers)"], ["2026-07-17", "John Ogilvie Sebusa", "Forgot to start tracker / untracked work"], ["2026-07-20", "Maria Eloisa Mangaoang", "HS audit – idle time removed"], ["2026-07-21", "Jovi Jem Razon", "Forgot to start tracker / untracked work"], ["2026-07-21", "Maricar Cornejo", "Forgot to start tracker / untracked work"], ["2026-07-24", "Jennifer Tababa", "Forgot to resume after lunch / break"], ["2026-07-28", "Edward Mico Guttang", "HS audit – idle time removed"], ["2026-07-28", "Jolly Ann Cabusao", "PC / internet / Hubstaff technical issue"], ["2026-07-30", "Johayra Marohomsalic", "Tracked during break, lunch or after logout"], ["2026-07-30", "John Ogilvie Sebusa", "Forgot to start tracker / untracked work"], ["2026-07-30", "Jolly Ann Cabusao", "PC / internet / Hubstaff technical issue"], ["2026-08-03", "Deah Honeylyn Mahilum", "New-hire orientation / setup"], ["2026-08-03", "Teej (LSH Auditor)", "Forgot to start tracker / untracked work"], ["2026-08-03", "Marc Louise Gracela", "New-hire orientation / setup"], ["2026-08-03", "Niel Ives Aballe", "New-hire orientation / setup"], ["2026-08-03", "Ryan Stephen Diotay", "New-hire orientation / setup"], ["2026-08-03", "Trixia Ann Cordova", "New-hire orientation / setup"], ["2026-08-03", "Wilbert Jacinto", "New-hire orientation / setup"], ["2026-08-04", "Jasmine Dianne Corrales", "Forgot to start tracker / untracked work"], ["2026-08-04", "Joel Fraginal Praxides", "New-hire orientation / setup"], ["2026-08-04", "Jolly Ann Cabusao", "Forgot to resume after lunch / break"], ["2026-08-04", "Maria Eloisa Mangaoang", "Tracked during break, lunch or after logout"], ["2026-08-04", "Niel Ives Aballe", "Meeting / training related"], ["2026-08-05", "Lea Say-awen", "New-hire orientation / setup"], ["2026-08-07", "Alyssa Lauryn Cruz-Plaza", "New-hire orientation / setup"], ["2026-08-10", "Jedaleah Comapon", "Wrong project / to-do (incl. transfers)"], ["2026-08-12", "Sherrie Anne Montealegre", "PC / internet / Hubstaff technical issue"], ["2026-08-14", "Arlene De Guzman", "Meeting / training related"], ["2026-08-14", "Chin Begino", "Tracked during break, lunch or after logout"], ["2026-08-14", "Jennifer Tababa", "PC / internet / Hubstaff technical issue"], ["2026-08-17", "Gwen Paiso", "Forgot to resume after lunch / break"], ["2026-08-17", "Maria Eloisa Mangaoang", "Tracked during break, lunch or after logout"], ["2026-08-17", "Paolo Hilario", "PC / internet / Hubstaff technical issue"], ["2026-08-18", "Maricar Cornejo", "Tracked during break, lunch or after logout"], ["2026-08-19", "Jedaleah Comapon", "HS audit – idle time removed"], ["2026-08-21", "Maria Eloisa Mangaoang", "Tracked during break, lunch or after logout"], ["2026-08-21", "Sanders Al Laron Sahagun", "Wrong project / to-do (incl. transfers)"], ["2026-08-21", "Vince Sigui", "Forgot to resume after lunch / break"], ["2026-08-28", "Gwen Paiso", "Forgot to resume after lunch / break"], ["2026-08-31", "John Kevin De Jesus", "New-hire orientation / setup"], ["2026-08-31", "Ma. Sofia Eunice Ledesma", "New-hire orientation / setup"], ["2026-08-31", "Nahomi Arlenin Arauz", "New-hire orientation / setup"], ["2026-08-31", "Niel Ives Aballe", "New-hire orientation / setup"], ["2026-09-03", "Monica Paterter", "Wrong project / to-do (incl. transfers)"], ["2026-09-09", "Chin Begino", "Tracked during break, lunch or after logout"], ["2026-09-09", "Lovely Laforteza", "Wrong project / to-do (incl. transfers)"], ["2026-09-10", "April Boniel", "PC / internet / Hubstaff technical issue"], ["2026-09-10", "Jesus Alfonso Becerra Sanchez", "Forgot to start tracker / untracked work"], ["2026-09-14", "Adrian Montemayor", "Forgot to resume after lunch / break"], ["2026-09-14", "Mario Torres", "Forgot to resume after lunch / break"], ["2026-09-15", "Michelle Velarde", "Tracked during break, lunch or after logout"], ["2026-09-17", "Carmelo Francisco Morales", "PC / internet / Hubstaff technical issue"], ["2026-09-18", "Gwen Paiso", "PC / internet / Hubstaff technical issue"], ["2026-09-22", "Maricar Cornejo", "Forgot to start tracker / untracked work"], ["2026-09-23", "Alyssa Lauryn Cruz-Plaza", "Wrong project / to-do (incl. transfers)"], ["2026-09-23", "Mary Llegado", "PC / internet / Hubstaff technical issue"], ["2026-09-24", "Denelee Cash", "Forgot to resume after lunch / break"], ["2026-09-24", "Franco Arevalo", "Forgot to start tracker / untracked work"], ["2026-09-24", "Maricar Cornejo", "Tracked during break, lunch or after logout"], ["2026-09-25", "Alexandra Robleto", "New-hire orientation / setup"], ["2026-09-25", "Mario Torres", "Forgot to resume after lunch / break"], ["2026-09-25", "Raven Lagula", "Other (display bug, screenshot removal)"], ["2026-09-25", "Wilma Rosales", "PC / internet / Hubstaff technical issue"], ["2026-09-26", "Elvira Jubay", "Rate / payout correction"], ["2026-09-29", "Amy Saballos", "Forgot to resume after lunch / break"], ["2026-09-29", "Sabrina Isabel Halabi", "New-hire orientation / setup"], ["2026-09-30", "Trixia Ann Cordova", "Forgot to start tracker / untracked work"], ["2026-10-01", "Lei Abut", "Forgot to start tracker / untracked work"], ["2026-10-02", "Trixia Ann Cordova", "PC / internet / Hubstaff technical issue"], ["2026-10-05", "Allyanna Nicole Remedio", "Other (display bug, screenshot removal)"], ["2026-10-05", "Michelle Velarde", "Forgot to start tracker / untracked work"], ["2026-10-06", "Harry Baguio", "Forgot to resume after lunch / break"], ["2026-10-06", "Maria Cristina Balhag", "PC / internet / Hubstaff technical issue"], ["2026-10-07", "Alexandra Robleto", "Forgot to resume after lunch / break"], ["2026-10-08", "April Boniel", "PC / internet / Hubstaff technical issue"], ["2026-10-13", "Amy Saballos", "Forgot to resume after lunch / break"], ["2026-10-13", "Daniska Daikaris Medrano", "Wrong project / to-do (incl. transfers)"], ["2026-10-13", "Grechel Ann Ramos", "Forgot to start tracker / untracked work"], ["2026-10-13", "Martin Gan", "Forgot to resume after lunch / break"], ["2026-10-14", "Melissa Katherine Castillo", "PC / internet / Hubstaff technical issue"], ["2026-10-16", "Aldrin Ombid", "PC / internet / Hubstaff technical issue"], ["2026-10-16", "Melissa Katherine Castillo", "Forgot to resume after lunch / break"], ["2026-10-19", "Allyanna Nicole Remedio", "Wrong project / to-do (incl. transfers)"], ["2026-10-19", "Edward Mico Guttang", "HS audit – idle time removed"], ["2026-10-19", "Elisandra Bueno", "Tracked during break, lunch or after logout"], ["2026-10-21", "Astred Berra", "Forgot to start tracker / untracked work"], ["2026-10-21", "Chin Begino", "Tracked during break, lunch or after logout"], ["2026-10-22", "Lei Abut", "Wrong project / to-do (incl. transfers)"], ["2026-10-22", "Mark Aprueldo", "HS audit – idle time removed"], ["2026-10-23", "Alexandra Robleto", "PC / internet / Hubstaff technical issue"], ["2026-10-23", "Lianne Sido", "Wrong project / to-do (incl. transfers)"], ["2026-10-23", "Melissa Katherine Castillo", "Other (display bug, screenshot removal)"], ["2026-10-27", "Maricar Cornejo", "Tracked during break, lunch or after logout"], ["2026-10-27", "Milton Gonzalez", "Tracked during break, lunch or after logout"], ["2026-10-27", "Warren Lloyd Elinon", "Forgot to start tracker / untracked work"], ["2026-10-28", "John Dela Cruz", "Forgot to start tracker / untracked work"], ["2026-10-28", "Marcela Estévez", "Forgot to start tracker / untracked work"], ["2026-10-30", "Arlene De Guzman", "PC / internet / Hubstaff technical issue"], ["2026-11-02", "Nicson Ocol", "Forgot to start tracker / untracked work"], ["2026-11-03", "Melissa Katherine Castillo", "PC / internet / Hubstaff technical issue"], ["2026-11-04", "Enmanuel Romero Rodriguez", "PC / internet / Hubstaff technical issue"], ["2026-11-06", "Aries A", "Wrong project / to-do (incl. transfers)"], ["2026-11-06", "Elvira Jubay", "Rate / payout correction"], ["2026-11-07", "Elvira Jubay", "Rate / payout correction"], ["2026-11-17", "Maureen Mallari", "PC / internet / Hubstaff technical issue"], ["2026-11-20", "Arianny Bolivar", "Forgot to start tracker / untracked work"], ["2026-11-30", "Grechel Ann Ramos", "Wrong project / to-do (incl. transfers)"], ["2026-11-30", "Jeline Bianca Severino", "Rate / payout correction"], ["2026-11-30", "Trixia Ann Cordova", "Wrong project / to-do (incl. transfers)"], ["2026-11-30", "Warren Lloyd Elinon", "Wrong project / to-do (incl. transfers)"], ["2026-12-02", "Hazel Ann Aligo", "Forgot to start tracker / untracked work"], ["2026-12-02", "Jovi Jem Razon", "Forgot to resume after lunch / break"], ["2026-12-03", "Ryan Erik Arevalo", "PC / internet / Hubstaff technical issue"], ["2026-12-05", "Elvira Jubay", "Rate / payout correction"], ["2026-12-07", "Lianne Sido", "Wrong project / to-do (incl. transfers)"], ["2026-12-07", "Maria Eloisa Mangaoang", "Tracked during break, lunch or after logout"], ["2026-12-08", "Wayner Zambrana", "PC / internet / Hubstaff technical issue"]];
 
-const values = [
-  5,5,4,
-  3,3,3,3,3,3,3,3,
-  2,2,2,2,2,2,2,2,2,2,
-  1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
-];
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const H1_CAUSES = { // midyear sheet estimates, mapped to this report's categories
+  'Forgot to resume after lunch / break': 38,
+  'Forgot to start tracker / untracked work': 7,
+  'Tracked during break, lunch or after logout': 12,
+  'PC / internet / Hubstaff technical issue': 20,
+  'Wrong project / to-do (incl. transfers)': 25,
+  'Meeting / training related': 8,
+  'New-hire orientation / setup': 0,
+  'HS audit – idle time removed': 0,
+  'Rate / payout correction': 0,
+  'Other (display bug, screenshot removal)': 6
+};
+const H1_TOTAL_EST = 116;
 
-const colors = values.map(v => {
-  if (v >= 5) return '#2a78d6';
-  if (v >= 3) return '#1baf7a';
-  if (v >= 2) return '#eda100';
-  return '#b4b2a9';
-});
+const rows = ROWS.map(([date, name, cat]) => ({ date, name, cat, m: +date.slice(5, 7) }));
+const pick = p => rows.filter(r => p === 'all' || (p === 'h1' ? r.m <= 6 : r.m >= 7));
+function stats(list) {
+  const c = {};
+  list.forEach(r => c[r.name] = (c[r.name] || 0) + 1);
+  const names = Object.entries(c).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const rec = names.filter(([, v]) => v >= 2).length;
+  return { total: list.length, vas: names.length, avg: list.length / names.length, rec, names };
+}
+const HALF = {};
+rows.forEach(r => { const h = HALF[r.name] || (HALF[r.name] = { h1: 0, h2: 0 }); r.m <= 6 ? h.h1++ : h.h2++; });
+const RECUR = Object.entries(HALF).filter(([, v]) => v.h1 + v.h2 >= 2)
+  .map(([name, v]) => ({ name, h1: v.h1, h2: v.h2, total: v.h1 + v.h2, pat: v.h1 && v.h2 ? 'both' : v.h1 ? 'h1' : 'h2' }))
+  .sort((a, b) => b.total - a.total || b.h2 - a.h2 || a.name.localeCompare(b.name));
+const PAT = { both: ['p-both', 'Both halves'], h1: ['p-h1', 'Jan – Jun only'], h2: ['p-h2', 'Jul – Dec only'] };
+let recFilter = 'all';
+function renderRecurring() {
+  const n = k => RECUR.filter(r => k === 'all' || r.pat === k).length;
+  document.getElementById('recChips').innerHTML = [['all', 'All recurring'], ['both', 'Both halves'], ['h1', 'Jan – Jun only'], ['h2', 'Jul – Dec only']]
+    .map(([k, l]) => `<button data-k="${k}" class="${k === recFilter ? 'active' : ''}">${l} (${n(k)})</button>`).join('');
+  document.querySelectorAll('#recChips button').forEach(b => b.onclick = () => { recFilter = b.dataset.k; renderRecurring(); });
+  const list = RECUR.filter(r => recFilter === 'all' || r.pat === recFilter);
+  document.getElementById('recTable').innerHTML = `<tr><th>VA</th><th>Jan – Jun</th><th>Jul – Dec</th><th>Total</th><th style="text-align:left">Pattern</th></tr>` +
+    list.map(r => `<tr><td>${r.name}</td><td>${r.h1 || '–'}</td><td>${r.h2 || '–'}</td><td><strong>${r.total}</strong></td>
+      <td style="text-align:left"><span class="pill ${PAT[r.pat][0]}">${PAT[r.pat][1]}</span></td></tr>`).join('');
+}
+const S = { all: stats(pick('all')), h1: stats(pick('h1')), h2: stats(pick('h2')) };
+const PERIOD_LABEL = { all: 'Jan – Dec 2026', h1: 'Jan – Jun 2026', h2: 'Jul – Dec 2026' };
+const pct = (a, b) => Math.round(100 * a / b);
 
-new Chart(document.getElementById('vaChart'), {
-  type: 'bar',
-  data: {
-    labels: labels,
-    datasets: [{
-      data: values,
-      backgroundColor: colors,
-      borderRadius: 4,
-      borderSkipped: false,
-      barThickness: 14
-    }]
-  },
-  options: {
-    indexAxis: 'y',
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: {
-      legend: { display: false },
-      tooltip: {
-        callbacks: {
-          label: ctx => ` ${ctx.raw} adjustment${ctx.raw > 1 ? 's' : ''}`
-        }
-      }
-    },
-    scales: {
-      x: {
-        min: 0, max: 6,
-        ticks: { stepSize: 1, color: '#898781', font: { size: 11 } },
-        grid: { color: '#e1e0d9' },
-        title: { display: true, text: 'Number of adjustments', color: '#898781', font: { size: 11 } }
-      },
-      y: {
-        ticks: { color: '#52514e', font: { size: 11 } },
-        grid: { display: false }
-      }
-    }
-  }
-});
+function delta(cur, prev, fmt = v => v, invertGood = false) {
+  const d = cur - prev; if (Math.abs(d) < 1e-9) return 'no change vs Jan – Jun';
+  const up = d > 0; const cls = (up !== invertGood) ? 'delta-up' : 'delta-down';
+  return `<span class="${cls}">${up ? '▲' : '▼'} ${fmt(Math.abs(d))}</span> vs Jan – Jun`;
+}
+function renderKpis(p) {
+  const s = S[p], h1 = S.h1;
+  const sub = (txt, d) => p === 'h2' ? d : txt;
+  document.getElementById('kpis').innerHTML = `
+    <div class="kpi"><div class="kpi-label">Total adjustments</div><div class="kpi-value">${s.total}</div>
+      <div class="kpi-sub">${sub(PERIOD_LABEL[p], delta(s.total, h1.total, v => v + ' (' + pct(v, h1.total) + '%)'))}</div></div>
+    <div class="kpi"><div class="kpi-label">Unique VAs</div><div class="kpi-value">${s.vas}</div>
+      <div class="kpi-sub">${sub('submitted at least 1', delta(s.vas, h1.vas))}</div></div>
+    <div class="kpi"><div class="kpi-label">Avg. per VA</div><div class="kpi-value">${s.avg.toFixed(2)}</div>
+      <div class="kpi-sub">${sub('adjustments', delta(s.avg, h1.avg, v => v.toFixed(2)))}</div></div>
+    <div class="kpi"><div class="kpi-label">Recurring VAs</div><div class="kpi-value">${s.rec}</div>
+      <div class="kpi-sub">${sub('2+ adjustments (' + pct(s.rec, s.vas) + '%)', delta(s.rec, h1.rec) + ' · ' + pct(s.rec, s.vas) + '%')}</div></div>`;
+}
+
+function renderTables() {
+  const r = (label, a, b, f = v => v) => `<tr><td>${label}</td><td>${f(a)}</td><td>${f(b)}</td></tr>`;
+  const h1 = S.h1, h2 = S.h2;
+  const top = s => s.names.slice(0, 2).map(([n, v]) => `${n} (${v})`).join(', ');
+  document.getElementById('cmpTable').innerHTML =
+    `<tr><th></th><th>Jan – Jun</th><th>Jul – Dec</th></tr>` +
+    r('Total adjustments', h1.total, h2.total) +
+    r('Unique VAs', h1.vas, h2.vas) +
+    r('Avg. per VA', h1.avg, h2.avg, v => v.toFixed(2)) +
+    r('Recurring VAs (2+)', h1.rec, h2.rec) +
+    r('Recurring share', pct(h1.rec, h1.vas), pct(h2.rec, h2.vas), v => v + '%') +
+    r('Avg. per month', h1.total / 6, h2.total / 5.27, v => v.toFixed(1)) +
+    `<tr><td>Top requesters</td><td style="font-size:12px">${top(h1)}</td><td style="font-size:12px">${top(h2)}</td></tr>`;
+  const c2 = {}; pick('h2').forEach(x => c2[x.cat] = (c2[x.cat] || 0) + 1);
+  const cats = Object.keys(H1_CAUSES).sort((a, b) => (c2[b] || 0) - (c2[a] || 0));
+  document.getElementById('causeTable').innerHTML =
+    `<tr><th>Cause</th><th>Jan – Jun (est.)</th><th>Jul – Dec</th></tr>` +
+    cats.map(k => `<tr><td>${k}</td><td>${H1_CAUSES[k] ? pct(H1_CAUSES[k], H1_TOTAL_EST) + '%' : '–'}</td><td>${c2[k] || 0} (${pct(c2[k] || 0, h2.total)}%)</td></tr>`).join('');
+}
+
+function renderMonthChart() {
+  const counts = MONTHS.map((_, i) => rows.filter(r => r.m === i + 1).length);
+  new Chart(document.getElementById('monthChart'), {
+    type: 'bar',
+    data: { labels: MONTHS, datasets: [{ data: counts, backgroundColor: counts.map((_, i) => i < 6 ? '#9bb8d9' : '#2a78d6'), borderRadius: 4 }] },
+    options: { responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.raw} adjustments${c.dataIndex === 11 ? ' (through Dec 8)' : ''}` } } },
+      scales: { y: { beginAtZero: true, ticks: { stepSize: 5, color: '#898781' }, grid: { color: '#e1e0d9' } },
+                x: { ticks: { color: '#52514e' }, grid: { display: false } } } }
+  });
+}
+
+let vaChart;
+function colorFor(v) { return v >= 5 ? '#2a78d6' : v >= 3 ? '#1baf7a' : v >= 2 ? '#eda100' : '#b4b2a9'; }
+function renderVa(p) {
+  const s = S[p];
+  document.getElementById('vaTitle').textContent = `Adjustments per VA · ${PERIOD_LABEL[p]}`;
+  document.getElementById('vaBox').style.height = (s.names.length * 20 + 60) + 'px';
+  const labels = s.names.map(n => n[0]), values = s.names.map(n => n[1]);
+  const stacked = p === 'all';
+  document.getElementById('vaLegend').style.display = stacked ? 'flex' : 'none';
+  const datasets = stacked ? [
+      { label: 'Jan – Jun', data: labels.map(n => HALF[n].h1), backgroundColor: '#9bb8d9', barThickness: 14 },
+      { label: 'Jul – Dec', data: labels.map(n => HALF[n].h2), backgroundColor: '#2a78d6', barThickness: 14 }]
+    : [{ data: values, backgroundColor: values.map(colorFor), borderRadius: 4, borderSkipped: false, barThickness: 14 }];
+  if (vaChart) vaChart.destroy();
+  vaChart = new Chart(document.getElementById('vaChart'), {
+    type: 'bar',
+    data: { labels, datasets },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${stacked ? c.dataset.label + ': ' : ''}${c.raw} adjustment${c.raw === 1 ? '' : 's'}` } } },
+      scales: { x: { stacked, min: 0, max: Math.max(...values) + 1, ticks: { stepSize: 1, color: '#898781', font: { size: 11 } }, grid: { color: '#e1e0d9' },
+                     title: { display: true, text: 'Number of adjustments', color: '#898781', font: { size: 11 } } },
+                y: { stacked, ticks: { color: '#52514e', font: { size: 11 }, autoSkip: false }, grid: { display: false } } } }
+  });
+  const tiers = [
+    ['badge-5', '5+ adjustments', s.names.filter(n => n[1] >= 5)],
+    ['badge-3', '3–4 adjustments', s.names.filter(n => n[1] >= 3 && n[1] <= 4)],
+    ['badge-2', '2 adjustments', s.names.filter(n => n[1] === 2)],
+    ['badge-1', '1 adjustment', s.names.filter(n => n[1] === 1)]
+  ];
+  const list = (arr, max) => arr.length <= max ? arr.map(([n, v]) => v > 1 ? `${n} (${v})` : n).join(', ')
+    : arr.slice(0, max).map(([n, v]) => `${n} (${v})`).join(', ') + ` + ${arr.length - max} more`;
+  document.getElementById('dist').innerHTML = tiers.map(([cls, label, arr], i) => `
+    <div class="dist-card"${i === 3 ? ' style="grid-column:1/-1"' : ''}>
+      <div class="dist-badge ${cls}">${label}</div>
+      <div class="dist-count">${arr.length} VA${arr.length === 1 ? '' : 's'}</div>
+      <div class="dist-label">${i === 3 ? pct(arr.length, s.vas) + '% of VAs needed only a single adjustment in this period'
+        : (arr.length ? list(arr, i === 0 ? 8 : 5) : '—')}</div>
+    </div>`).join('');
+}
+
+const INSIGHTS = {
+  h1: [
+    'Mark Aprueldo and Sherrie Jalandoni lead with 5 adjustments each, about 9.4% of all requests.',
+    'The most common root cause was forgetting to resume Hubstaff after lunch breaks, followed by technical issues (internet/PC resets) and tracking under the wrong project/to-do.',
+    'About a third of VAs needed more than one adjustment, which suggested a reminder or check-in nudge before and after breaks.'
+  ],
+  h2: [
+    'Requests rose 17% (106 → 124) even though Jul – Dec only runs through Dec 8. August (32) and October (31) are the two busiest months of the year.',
+    '15 requests were tied to new-hire orientation and Hubstaff setup, mostly the July 31 and August 28 cohorts. Having new hires install and test Hubstaff before orientation would remove most of these.',
+    'Technical issues (PC restarts, outages, tracker not starting) are now the top cause at 19%, while "forgot to resume after lunch" fell from about a third of cases to 15%.',
+    'Repeat requests are concentrated: Maricar Cornejo (6), Maria Eloisa Mangaoang (5) and four VAs with 4 each. From October, approvals carried a "one-time courtesy" warning, and Chrome history became the standard supporting evidence.'
+  ],
+  all: [
+    '230 manual adjustments from 115 VAs in 2026, an average of 2.0 per VA. 49 VAs (43%) needed two or more: 29 of them in both halves, 7 only in Jan – Jun and 13 only in Jul – Dec.',
+    'Maricar Cornejo has the most adjustments for the year (9), followed by Mark Aprueldo, Elvira Jubay, Jolly Ann Cabusao and Gwen Paiso with 6 each.',
+    'Forgetting to resume after lunch or a break remains a leading cause in both halves, but its share fell from about a third (Jan – Jun) to 15% (Jul – Dec), while technical issues and onboarding grew.',
+    'Second-half volume was driven by onboarding: 15 requests were tied to new-hire orientation and Hubstaff setup, plus several free-trial-to-client project transfers.'
+  ]
+};
+
+function render(p) {
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.p === p));
+  renderKpis(p); renderVa(p);
+  document.getElementById('insights').innerHTML = INSIGHTS[p].map(t => `<li>${t}</li>`).join('');
+}
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => render(b.dataset.p)));
+renderMonthChart(); renderTables(); renderRecurring(); render('all');
 </script>
+</body>
+</html>

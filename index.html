@@ -81,7 +81,7 @@ tr.hoverable { cursor: help; } tr.hoverable:hover td { background: #f1f6fc; }
 .site-nav a:hover { color: var(--text-primary); }
 .site-nav a.active { color: var(--text-primary); font-weight: 600; border-bottom-color: #2a78d6; }
 .page[hidden] { display: none; }
-#eopReasonTable td.rc:hover { background: #f1f6fc; }
+#eopReasonTable td.rc:hover, #eopPlaceTable td.pc:hover { background: #f1f6fc; }
 @media (max-width: 760px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } .two-col, .dist-grid { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -183,15 +183,16 @@ tr.hoverable { cursor: help; } tr.hoverable:hover td { background: #f1f6fc; }
   <div class="section two-col">
     <div>
       <div class="section-title">Placement at the time of the notice</div>
-      <div class="section-note">"Client named" means the notice names the client the VA worked for. Most notices without one are for trainees and new hires.</div>
+      <div class="section-note">"Client named" means the notice names the client the VA worked for. Most notices without one are for trainees and new hires. Hover a number to see the VAs; click it for details.</div>
       <table class="cmp" id="eopPlaceTable"></table>
     </div>
     <div>
       <div class="section-title">Who raised the notices</div>
-      <div class="section-note">The sender of the first email asking for the end of project notice.</div>
+      <div class="section-note">The sender of the first email asking for the end of project notice. Hover a name to see their VAs and reasons; click it for details.</div>
       <table class="cmp" id="eopReqTable"></table>
     </div>
   </div>
+  <div id="eopSidePanel" class="month-panel"></div>
 
   <div class="insight-box">
     <h3>Key observations</h3>
@@ -489,18 +490,33 @@ function placement(p) {
   let html = '<tr><th></th><th>Client named</th><th>No client named</th><th>Total</th></tr>';
   GROUPS.forEach(([name]) => {
     const a = cnt(s, r => r.g === name && r.client), b = cnt(s, r => r.g === name && !r.client);
-    html += `<tr><td>${name}</td><td>${a || '–'}</td><td>${b || '–'}</td><td>${a + b}</td></tr>`;
+    html += `<tr><td>${name}</td><td class="pc" data-g="${name}" data-c="1">${a || '–'}</td><td class="pc" data-g="${name}" data-c="0">${b || '–'}</td><td class="pc" data-g="${name}" data-c="">${a + b}</td></tr>`;
   });
   const a = cnt(s, r => r.client), b = s.length - a;
   html += `<tr><td><strong>Total</strong></td><td><strong>${a} (${pc(a, s.length)}%)</strong></td><td><strong>${b} (${pc(b, s.length)}%)</strong></td><td><strong>${s.length}</strong></td></tr>`;
   document.getElementById('eopPlaceTable').innerHTML = html;
+  document.querySelectorAll('#eopPlaceTable td.pc').forEach(td => {
+    if (td.textContent.trim() === '–') return;
+    const g = td.dataset.g, c = td.dataset.c;
+    const test = r => r.g === g && (c === '' || r.client === +c);
+    const title = `${g}${c === '1' ? ' · client named' : c === '0' ? ' · no client named' : ''}`;
+    td.style.cursor = 'help';
+    td.addEventListener('mousemove', e => listTip(title, p, test, e.clientX, e.clientY));
+    td.addEventListener('mouseleave', hideTip);
+    td.addEventListener('click', () => listPanel(title, p, test, 'eopSidePanel'));
+  });
 }
 function requesters(p) {
   const s = pickE(p), c = {};
   s.forEach(r => c[r.by] = (c[r.by] || 0) + 1);
   document.getElementById('eopReqTable').innerHTML = '<tr><th>Sent by</th><th>Notices</th><th>Share</th></tr>' +
     Object.entries(c).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-      .map(([n, v]) => `<tr><td>${n}</td><td>${v}</td><td>${pc(v, s.length)}%</td></tr>`).join('');
+      .map(([n, v]) => `<tr class="hoverable" data-by="${es(n)}"><td>${n}</td><td>${v}</td><td>${pc(v, s.length)}%</td></tr>`).join('');
+  document.querySelectorAll('#eopReqTable tr.hoverable').forEach(tr => {
+    const by = tr.dataset.by, f = e => listTip(`Raised by ${by}`, p, r => r.by === by, e.clientX, e.clientY);
+    tr.addEventListener('mousemove', f); tr.addEventListener('mouseleave', hideTip);
+    tr.addEventListener('click', () => listPanel(`Raised by ${by}`, p, r => r.by === by, 'eopSidePanel'));
+  });
 }
 function monthTipE(ctx) {
   const tt = ctx.tooltip;
@@ -538,7 +554,8 @@ function reasonTip(cat, p, x, y) {
   const list = pickE(p).filter(r => cat.startsWith('g:') ? r.g === cat.slice(2) : r.cat === cat).sort((a, b) => a.date.localeCompare(b.date));
   const label = { all: 'Full year', h1: 'Jan – Jun', h2: 'Jul – Dec' }[p];
   showTip(`<div class="tip-title">${es(cat.replace(/^g:/, ''))} · ${label} · ${list.length}</div>` +
-    list.map(r => `<div class="tip-line"><span class="tip-date">${fd(r.date)}</span><b>${es(r.name)}</b>${cat.startsWith('g:') ? ' – ' + r.cat : ''}</div>`).join(''), x, y, true);
+    list.slice(0, 40).map(r => `<div class="tip-line"><span class="tip-date">${fd(r.date)}</span><b>${es(r.name)}</b>${cat.startsWith('g:') ? ' – ' + r.cat : ''}</div>`).join('') +
+    `<div class="tip-foot">${list.length > 40 ? `+ ${list.length - 40} more. ` : ''}Click to see every VA with details</div>`, x, y, true);
 }
 function reasonPanel(cat, p) {
   const isG = cat.startsWith('g:'), key = cat.replace(/^g:/, '');
@@ -550,6 +567,23 @@ function reasonPanel(cat, p) {
     list.map(r => `<tr><td>${fd(r.date)}</td><td>${es(r.name)}</td>${isG ? `<td style="white-space:nowrap">${r.cat}</td>` : ''}<td>${es(r.why)}</td></tr>`).join('') + '</table>';
   el.style.display = 'block';
   document.getElementById('eopRpClose').onclick = () => { el.style.display = 'none'; };
+  hideTip(); el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+const PLABEL = { all: 'Full year', h1: 'Jan – Jun', h2: 'Jul – Dec' };
+function listTip(title, p, test, x, y) {
+  const list = pickE(p).filter(test).sort((a, b) => a.date.localeCompare(b.date));
+  showTip(`<div class="tip-title">${es(title)} · ${PLABEL[p]} · ${list.length}</div>` +
+    list.slice(0, 40).map(r => `<div class="tip-line"><span class="tip-date">${fd(r.date)}</span><b>${es(r.name)}</b> – ${r.cat}</div>`).join('') +
+    `<div class="tip-foot">${list.length > 40 ? `+ ${list.length - 40} more. ` : ''}Click to see every VA with details</div>`, x, y, true);
+}
+function listPanel(title, p, test, id) {
+  const list = pickE(p).filter(test).sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name));
+  const el = document.getElementById(id);
+  el.innerHTML = `<div class="mp-head"><div class="section-title" style="margin:0">${es(title)} · ${PLABEL[p]} · ${list.length} notices</div><button class="mp-x" aria-label="Close">✕</button></div>` +
+    `<table class="cmp mp"><tr><th>Date</th><th>VA</th><th>Reason</th><th>Details</th></tr>` +
+    list.map(r => `<tr><td>${fd(r.date)}</td><td>${es(r.name)}</td><td style="white-space:nowrap">${r.cat}</td><td>${es(r.why)}</td></tr>`).join('') + '</table>';
+  el.style.display = 'block';
+  el.querySelector('.mp-x').onclick = () => { el.style.display = 'none'; };
   hideTip(); el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 let chartMade = false;
